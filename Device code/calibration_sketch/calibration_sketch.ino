@@ -10,8 +10,8 @@
 HX711 scale;
 
 //  adjust pins if needed
-uint8_t dataPin = 7;
-uint8_t clockPin = 6;
+const uint8_t dataPinHx711 = 12;
+const uint8_t clockPinHx711 = 13;
 
 float f;
 
@@ -21,7 +21,7 @@ void setup()
   Serial.begin(115200);
   
 
-  scale.begin(dataPin, clockPin);
+  scale.begin(dataPinHx711, clockPinHx711);
 
 }
 
