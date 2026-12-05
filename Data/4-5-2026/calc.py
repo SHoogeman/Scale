@@ -7,6 +7,12 @@ b = -19.448113373468736
 
 path = os.getcwd() 
 data_path = path + fr"\Scale\Data\4-5-2026\datalog.txt"
+data_date = os.path.basename(os.path.dirname(data_path))
+plots_dir = os.path.join(path, "Scale", "plots")
+os.makedirs(plots_dir, exist_ok=True)
+
+def save_plot(fig, filename):
+    fig.savefig(os.path.join(plots_dir, f"{data_date}_{filename}"), bbox_inches="tight")
 
 def linear(x):
     return a*x + b
@@ -58,11 +64,11 @@ plt.rcParams.update({
 
 fig, ax1 = plt.subplots(figsize=(15, 5), constrained_layout=True) # plot of the mass 
 
-line1 = ax1.plot(Time, weight - weight[0], label="Weight", color='blue')
+line1 = ax1.plot(Time[1:], dm, label="Difference in Mass", color='blue')
 ax1.tick_params(axis="x", labelrotation=45)
-ax1.set_xticks(Time[::100])
+ax1.set_xticks(Time[1::100])
 ax1.set_xlabel("$t$ (minutes)")
-ax1.set_ylabel("$m$ (kg)")
+ax1.set_ylabel(r"$\Delta m$ (kg)")
 ax1.minorticks_on()
 ax1.spines["top"].set_visible(False)
 ax1.set_ylim(bottom=0)  # Set the lower limit of the y-axis to 0
@@ -71,7 +77,7 @@ ax1.set_xlim(left=0, right=len(Time))  # Set the lower limit of the x-axis to 0
 
 ax2 = ax1.twinx()  # create a second y-axis
 ax2.spines = ax1.spines
-line2 = ax2.plot(Time, uniform_filter1d(AH(Temp_input, relative_humidity_input), size=15, mode="nearest"), label="Absolute Humidity", color='orange')
+line2 = ax2.plot(Time, uniform_filter1d(AH(Temp_input, relative_humidity_input), size=15, mode="nearest"), label="Absolute Humidity Input", color='orange')
 ax2.set_xlabel("$t$ (minutes)")
 ax2.set_ylabel(r"$AH\;(\mathrm{kg\,m^{-3}})$")
 
@@ -80,17 +86,18 @@ lines = line1 + line2
 labels = [line.get_label() for line in lines]
 ax1.legend(lines, labels, frameon=False, loc="upper right", handlelength=1.8)
 
+save_plot(fig, "weight_absolute_humidity_input.png")
 plt.show()
 
 
 
 fig, ax1 = plt.subplots(figsize=(15, 5), constrained_layout=True) # plot of the mass 
 
-line1 = ax1.plot(Time, weight - weight[0], label="Weight", color='blue')
+line1 = ax1.plot(Time[1:], dm, label="Difference in Mass", color='blue')
 ax1.tick_params(axis="x", labelrotation=45)
-ax1.set_xticks(Time[::100])
+ax1.set_xticks(Time[1::100])
 ax1.set_xlabel("$t$ (minutes)")
-ax1.set_ylabel("$m$ (kg)")
+ax1.set_ylabel(r"$\Delta m$ (kg)")
 ax1.minorticks_on()
 ax1.spines["top"].set_visible(False)
 ax1.set_ylim(bottom=0)  # Set the lower limit of the y-axis to 0
@@ -99,7 +106,7 @@ ax1.set_xlim(left=0, right=len(Time))  # Set the lower limit of the x-axis to 0
 
 ax2 = ax1.twinx()  # create a second y-axis
 ax2.spines = ax1.spines
-line2 = ax2.plot(Time, uniform_filter1d(AH(Temp_output, relative_humidity_output), size=15, mode="nearest"), label="Absolute Humidity", color='orange')
+line2 = ax2.plot(Time, uniform_filter1d(AH(Temp_output, relative_humidity_output), size=15, mode="nearest"), label="Absolute Humidity Output", color='orange')
 ax2.set_xlabel("$t$ (minutes)")
 ax2.set_ylabel(r"$AH\;(\mathrm{kg\,m^{-3}})$")
 
@@ -110,17 +117,18 @@ ax1.legend(lines, labels, frameon=False, loc="upper right", handlelength=1.8)
 
 
 
+save_plot(fig, "weight_absolute_humidity_output.png")
 plt.show()
 
 
 
-ig, ax1 = plt.subplots(figsize=(15, 5), constrained_layout=True) # plot of the mass 
+fig, ax1 = plt.subplots(figsize=(15, 5), constrained_layout=True) # plot of the mass 
 
-line1 = ax1.plot(Time, weight - weight[0], label="Weight", color='blue')
+line1 = ax1.plot(Time[1:], dm, label="Difference in Mass", color='blue')
 ax1.tick_params(axis="x", labelrotation=45)
-ax1.set_xticks(Time[::100])
+ax1.set_xticks(Time[1::100])
 ax1.set_xlabel("$t$ (minutes)")
-ax1.set_ylabel("$m$ (kg)")
+ax1.set_ylabel(r"$\Delta m$ (kg)")
 ax1.minorticks_on()
 ax1.spines["top"].set_visible(False)
 ax1.set_ylim(bottom=0)  # Set the lower limit of the y-axis to 0
@@ -129,9 +137,9 @@ ax1.set_xlim(left=0, right=len(Time))  # Set the lower limit of the x-axis to 0
 
 ax2 = ax1.twinx()  # create a second y-axis
 ax2.spines = ax1.spines
-line2 = ax2.plot(Time, uniform_filter1d(amp, size=10, mode="nearest"), label="Ampere", color='orange')
+line2 = ax2.plot(Time, uniform_filter1d(amp, size=10, mode="nearest"), label="Current", color='orange')
 ax2.set_xlabel("$t$ (minutes)")
-ax2.set_ylabel(r"$AH\;(\mathrm{A})$")
+ax2.set_ylabel(r"$I\;(\mathrm{A})$")
 
 
 lines = line1 + line2 
@@ -140,43 +148,178 @@ ax1.legend(lines, labels, frameon=False, loc="upper right", handlelength=1.8)
 
 
 
+save_plot(fig, "weight_current.png")
 plt.show()
 
 
-# fig, axes = plt.subplots(6, 1, figsize=(8, 12))
+def plot_variable(variable=None, label="Mass", unit="kg", smooth_size=15, times=None):
+    """Plot the mass change, optionally alongside a measured variable."""
 
-# axes[0].plot(T_graph, Pressure1, label="Pressure 1")
-# axes[0].plot(T_graph, Pressure2, label="Pressure 2")    
-# axes[0].set_xlabel("Time")
-# axes[0].set_ylabel("Pressure (Pa)") 
-# axes[0].legend()
+    fig, ax1 = plt.subplots(figsize=(15, 5), constrained_layout=True)
+    mass_times = Time[1:]
+    filtered = uniform_filter1d(dm, size=smooth_size, mode="nearest")
+    line1 = ax1.plot(mass_times, filtered, label="Difference in Mass", color="blue")
+    ax1.tick_params(axis="x", labelrotation=45)
+    ax1.set_xticks(Time[1::100])
+    ax1.set_xlabel("$t$ (minutes)")
+    ax1.set_ylabel(r"$\Delta m$ (kg)")
+    ax1.minorticks_on()
+    ax1.spines["top"].set_visible(False)
+    ax1.set_ylim(bottom=0)
+    ax1.set_xlim(left=0, right=len(Time))
 
-# axes[1].plot(T_graph, Temp1, label="Temperature 1")
-# axes[1].plot(T_graph, Temp2, label="Temperature 2")
-# axes[1].set_xlabel("Time")
-# axes[1].set_ylabel("Temperature (°C)")
-# axes[1].legend()
+    lines = line1
+    if variable is not None:
+        variable = np.asarray(variable)
+        if times is None:
+            if len(variable) == len(Time):
+                times = Time
+            elif len(variable) == len(mass_times):
+                times = mass_times
+            else:
+                raise ValueError("Variable length must match Time or the mass-change series.")
+        elif len(times) != len(variable):
+            raise ValueError("times and variable must have the same length.")
 
-# axes[2].plot(T_graph, relative_humidity1, label="Relative Humidity 1")
-# axes[2].plot(T_graph, relative_humidity2, label="Relative Humidity 2")
-# axes[2].set_xlabel("Time")  
-# axes[2].set_ylabel("Relative Humidity (%)")
-# axes[2].legend()
+        ax2 = ax1.twinx()
+        ax2.spines = ax1.spines
+        line2 = ax2.plot(times, variable, label=label, color="orange")
+        ax2.set_ylabel(f"{label} ({unit})")
+        lines += line2
 
-# axes[3].plot(T_graph, weight, label="Weight")
-# axes[3].set_xlabel("Time")
-# axes[3].set_ylabel("Weight (kg)")
-# axes[3].legend()
+    labels = [line.get_label() for line in lines]
+    ax1.legend(lines, labels, frameon=False, loc="upper right", handlelength=1.8)
+    filename = label.lower().replace(" ", "_").replace("%", "percent") + ".png"
+    save_plot(fig, filename)
 
-# axes[4].plot(T_graph, amp, label="Amperes (A)")
-# axes[4].set_xlabel("Time")  
-# axes[4].set_ylabel("Amperes (A)")
-# axes[4].legend()
 
-# axes[5].plot(T_graph[1:], dm, label="Change in Weight")
-# axes[5].set_xlabel("Time")
-# axes[5].set_ylabel("Change in Weight (kg)")
-# axes[5].legend()
-# plt.tight_layout()
-# plt.savefig("4-5-2026.png", dpi=800)
-# plt.show()
+
+# plot_variable(Pressure_input, "P_{\\text{input}}", "Pa")
+# plot_variable(Pressure_output, "P_{\\text{output}}", "Pa")
+# plot_variable(Temp_input, "T_{\\text{input}}", "°C")
+# plot_variable(Temp_output, "T_{\\text{output}}", "°C")
+# plot_variable(relative_humidity_input, "\\phi_{\\text{input}}", "%")
+# plot_variable(relative_humidity_output, "\\phi_{\\text{output}}", "%")
+
+
+
+fig, ax1 = plt.subplots(figsize=(15, 5), constrained_layout=True) # plot of the mass 
+averaged = uniform_filter1d(dm, size=15, mode="nearest")
+line1 = ax1.plot(Time[1:], averaged, label="Difference in Mass", color='blue')
+ax1.tick_params(axis="x", labelrotation=45)
+ax1.set_xticks(Time[1::100])
+ax1.set_xlabel("$t$ (minutes)")
+ax1.set_ylabel(r"$\Delta m$ (kg)")
+ax1.minorticks_on()
+ax1.spines["top"].set_visible(False)
+ax1.set_ylim(bottom=0)  # Set the lower limit of the y-axis to 0
+ax1.set_xlim(left=0, right=len(Time))  # Set the lower limit of the x-axis to 0
+
+
+ax2 = ax1.twinx()  # create a second y-axis
+ax2.spines = ax1.spines
+line2 = ax2.plot(Time, uniform_filter1d(Temp_input, size=15, mode="nearest"), label="Temperature (Input)", color='orange')
+ax2.set_xlabel("$t$ (minutes)")
+ax2.set_ylabel(r"$T_{\text{input}}\;(\mathrm{°C})$")
+
+
+lines = line1 + line2 
+labels = [line.get_label() for line in lines]
+ax1.legend(lines, labels, frameon=False, loc="upper right", handlelength=1.8)
+
+
+
+save_plot(fig, "dm_averaged_temp_in.png")
+plt.show()
+
+
+fig, ax1 = plt.subplots(figsize=(15, 5), constrained_layout=True)  # plot of the mass
+averaged = uniform_filter1d(dm, size=15, mode="nearest")
+line1 = ax1.plot(Time[1:], averaged, label="Difference in Mass", color="blue")
+ax1.tick_params(axis="x", labelrotation=45)
+ax1.set_xticks(Time[1::100])
+ax1.set_xlabel("$t$ (minutes)")
+ax1.set_ylabel(r"$\Delta m$ (kg)")
+ax1.minorticks_on()
+ax1.spines["top"].set_visible(False)
+ax1.set_ylim(bottom=0)
+ax1.set_xlim(left=0, right=len(Time))
+
+
+ax2 = ax1.twinx()
+ax2.spines = ax1.spines
+line2 = ax2.plot(
+    Time,
+    uniform_filter1d(AH(Temp_input, relative_humidity_input), size=15, mode="nearest"),
+    label="Absolute Humidity (Input)",
+    color="orange",
+)
+ax2.set_xlabel("$t$ (minutes)")
+ax2.set_ylabel(r"$AH_{\text{input}}\;(\mathrm{kg\,m^{-3}})$")
+
+
+lines = line1 + line2
+labels = [line.get_label() for line in lines]
+ax1.legend(lines, labels, frameon=False, loc="upper right", handlelength=1.8)
+
+
+save_plot(fig, "dm_averaged_absolute_humidity_in.png")
+plt.show()
+
+
+fig, ax1 = plt.subplots(figsize=(15, 5), constrained_layout=True)
+averaged_dm = uniform_filter1d(dm, size=15, mode="nearest")
+line1 = ax1.plot(Time[1:], averaged_dm, label="Difference in Mass", color="blue")
+ax1.tick_params(axis="x", labelrotation=45)
+ax1.set_xticks(Time[1::100])
+ax1.set_xlabel("$t$ (minutes)")
+ax1.set_ylabel(r"$\Delta m$ (kg)")
+ax1.minorticks_on()
+ax1.spines["top"].set_visible(False)
+ax1.set_ylim(bottom=0)
+ax1.set_xlim(left=0, right=len(Time))
+
+absolute_humidity_difference = AH(Temp_output, relative_humidity_output) - AH(Temp_input, relative_humidity_input)
+line2 = ax1.twinx().plot(
+    Time,
+    uniform_filter1d(absolute_humidity_difference, size=15, mode="nearest"),
+    label="Absolute Humidity Difference (Output - Input)",
+    color="orange",
+)
+ax2 = plt.gca()
+ax2.set_ylabel(r"$AH_{\text{output}} - AH_{\text{input}}\;(\mathrm{g\,m^{-3}})$")
+
+lines = line1 + line2
+labels = [line.get_label() for line in lines]
+ax1.legend(lines, labels, frameon=False, loc="upper right", handlelength=1.8)
+save_plot(fig, "dm_averaged_absolute_humidity_difference.png")
+plt.show()
+
+
+fig, ax1 = plt.subplots(figsize=(15, 5), constrained_layout=True)
+mass = uniform_filter1d(weight, size=15, mode="nearest")
+line1 = ax1.plot(Time, mass, label="Difference in Mass", color="blue")
+ax1.tick_params(axis="x", labelrotation=45)
+ax1.set_xticks(Time[1::100])
+ax1.set_xlabel("$t$ (minutes)")
+ax1.set_ylabel(r"$\Delta m$ (kg)")
+ax1.minorticks_on()
+ax1.spines["top"].set_visible(False)
+ax1.set_ylim(bottom=0)
+ax1.set_xlim(left=0, right=len(Time))
+
+absolute_humidity_difference = AH(Temp_output, relative_humidity_output) - AH(Temp_input, relative_humidity_input)
+ax2 = ax1.twinx()
+line2 = ax2.plot(
+    Time,
+    uniform_filter1d(absolute_humidity_difference, size=15, mode="nearest"),
+    label="Absolute Humidity Difference (Output - Input)",
+    color="orange",
+)
+ax2.set_ylabel(r"$AH_{\text{output}} - AH_{\text{input}}\;(\mathrm{g\,m^{-3}})$")
+
+lines = line1 + line2
+labels = [line.get_label() for line in lines]
+ax1.legend(lines, labels, frameon=False, loc="upper right", handlelength=1.8)
+save_plot(fig, "dm_averaged_absolute_humidity_difference_input_minus_output.png")
+plt.show()
