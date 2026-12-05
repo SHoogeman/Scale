@@ -77,16 +77,17 @@ ax1.set_xlim(left=0, right=len(Time))  # Set the lower limit of the x-axis to 0
 
 ax2 = ax1.twinx()  # create a second y-axis
 ax2.spines = ax1.spines
-line2 = ax2.plot(Time, uniform_filter1d(AH(Temp_input, relative_humidity_input), size=15, mode="nearest"), label="Absolute Humidity Input", color='orange')
+absolute_humidity_difference = AH(Temp_output, relative_humidity_output) - AH(Temp_input, relative_humidity_input)
+line2 = ax2.plot(Time, uniform_filter1d(absolute_humidity_difference, size=15, mode="nearest"), label="Absolute Humidity Difference (Output - Input)", color='orange')
 ax2.set_xlabel("$t$ (minutes)")
-ax2.set_ylabel(r"$AH\;(\mathrm{kg\,m^{-3}})$")
+ax2.set_ylabel(r"$AH_{\text{output}} - AH_{\text{input}}\;(\mathrm{g\,m^{-3}})$")
 
 
 lines = line1 + line2 
 labels = [line.get_label() for line in lines]
 ax1.legend(lines, labels, frameon=False, loc="upper right", handlelength=1.8)
 
-save_plot(fig, "weight_absolute_humidity_input.png")
+save_plot(fig, "weight_absolute_humidity_difference.png")
 plt.show()
 
 
@@ -106,9 +107,10 @@ ax1.set_xlim(left=0, right=len(Time))  # Set the lower limit of the x-axis to 0
 
 ax2 = ax1.twinx()  # create a second y-axis
 ax2.spines = ax1.spines
-line2 = ax2.plot(Time, uniform_filter1d(AH(Temp_output, relative_humidity_output), size=15, mode="nearest"), label="Absolute Humidity Output", color='orange')
+absolute_humidity_difference = AH(Temp_output, relative_humidity_output) - AH(Temp_input, relative_humidity_input)
+line2 = ax2.plot(Time, uniform_filter1d(absolute_humidity_difference, size=15, mode="nearest"), label="Absolute Humidity Difference (Output - Input)", color='orange')
 ax2.set_xlabel("$t$ (minutes)")
-ax2.set_ylabel(r"$AH\;(\mathrm{kg\,m^{-3}})$")
+ax2.set_ylabel(r"$AH_{\text{output}} - AH_{\text{input}}\;(\mathrm{g\,m^{-3}})$")
 
 
 lines = line1 + line2 
@@ -117,7 +119,7 @@ ax1.legend(lines, labels, frameon=False, loc="upper right", handlelength=1.8)
 
 
 
-save_plot(fig, "weight_absolute_humidity_output.png")
+save_plot(fig, "weight_absolute_humidity_difference_2.png")
 plt.show()
 
 
@@ -250,12 +252,12 @@ ax2 = ax1.twinx()
 ax2.spines = ax1.spines
 line2 = ax2.plot(
     Time,
-    uniform_filter1d(AH(Temp_input, relative_humidity_input), size=15, mode="nearest"),
-    label="Absolute Humidity (Input)",
+    uniform_filter1d(AH(Temp_output, relative_humidity_output) - AH(Temp_input, relative_humidity_input), size=15, mode="nearest"),
+    label="Absolute Humidity Difference (Output - Input)",
     color="orange",
 )
 ax2.set_xlabel("$t$ (minutes)")
-ax2.set_ylabel(r"$AH_{\text{input}}\;(\mathrm{kg\,m^{-3}})$")
+ax2.set_ylabel(r"$AH_{\text{output}} - AH_{\text{input}}\;(\mathrm{g\,m^{-3}})$")
 
 
 lines = line1 + line2
@@ -263,7 +265,7 @@ labels = [line.get_label() for line in lines]
 ax1.legend(lines, labels, frameon=False, loc="upper right", handlelength=1.8)
 
 
-save_plot(fig, "dm_averaged_absolute_humidity_in.png")
+save_plot(fig, "dm_averaged_absolute_humidity_difference.png")
 plt.show()
 
 
@@ -321,5 +323,5 @@ ax2.set_ylabel(r"$AH_{\text{output}} - AH_{\text{input}}\;(\mathrm{g\,m^{-3}})$"
 lines = line1 + line2
 labels = [line.get_label() for line in lines]
 ax1.legend(lines, labels, frameon=False, loc="upper right", handlelength=1.8)
-save_plot(fig, "dm_averaged_absolute_humidity_difference_input_minus_output.png")
+save_plot(fig, "dm_averaged_absolute_humidity_difference_output_minus_input.png")
 plt.show()
