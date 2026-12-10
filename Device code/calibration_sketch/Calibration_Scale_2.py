@@ -36,7 +36,8 @@ plt.rcParams.update({
     "savefig.dpi": 300,
 })
 
-fig, ax = plt.subplots(figsize=(5.5, 3.5), constrained_layout=True)
+fig, ax = plt.subplots(figsize=(10, 4), constrained_layout=True)
+
 fit_counts = np.linspace(Count.min(), Count.max(), 200)
 ax.plot(fit_counts, linear(fit_counts, *pop), color="#0072B2", linewidth=1.6,
         label="Linear fit", zorder=2)
@@ -49,7 +50,7 @@ for name, count, mass, color in zip(Names, Count, Mass, colors):
 ax.set_xlabel("$N$")
 ax.set_ylabel("$m$ (kg)")
 ax.tick_params(which="both", top=False, right=False)
-ax.minorticks_on()
+ax.minorticks_off()
 ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)
 fit_handle = Line2D([], [], color="#0072B2", linewidth=1.6, label="y = ax + b")
@@ -64,6 +65,9 @@ ax.add_artist(fit_legend)
 ax.legend(handles=name_handles, title="Calibration points",
          frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1),
          fontsize=8, title_fontsize=8, handlelength=1.2, borderaxespad=0.0)
-plt.savefig("calibration_fit_version_2.png", dpi=600, bbox_inches="tight")
+fig.canvas.draw()
+ax.set_position(np.array([0.08208366666666668, 0.4169492568815994, 0.9075816145494159, 0.5726332431184005]), which="active")
+print(ax.get_position())
+plt.savefig("calibration_fit_version_2.png", dpi=600)
 plt.show()
 
